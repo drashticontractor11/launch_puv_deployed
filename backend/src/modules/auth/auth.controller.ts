@@ -74,8 +74,9 @@ export class AuthController {
   async googleExchange(
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
+    @Body('exchange') exchange?: string,
   ) {
-    return this.googleOAuthService.exchangeLoginSession(req, res);
+    return this.googleOAuthService.exchangeLoginSession(req, res, exchange);
   }
 
   @Post('login')

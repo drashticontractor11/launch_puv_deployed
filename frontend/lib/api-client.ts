@@ -387,10 +387,11 @@ export const api = {
         data: body,
         withCredentials: true,
       }),
-    googleExchange: () =>
+    googleExchange: (exchange?: string) =>
       request<{ accessToken: string; refreshToken: string; sessionId: string; user: ApiUser }>({
         method: "POST",
         url: "/auth/google/exchange",
+        data: exchange ? { exchange } : undefined,
         withCredentials: true,
       }),
   },

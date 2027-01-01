@@ -265,12 +265,13 @@ export class GoogleOAuthService {
           exp: Date.now() + EXCHANGE_TTL_MS,
         };
 
+        const exchangeToken = this.signPayload(exchangePayload);
         res.cookie(
           EXCHANGE_COOKIE,
-          this.signPayload(exchangePayload),
+          exchangeToken,
           this.getCookieOptions(EXCHANGE_TTL_MS),
         );
-        return `${frontendUrl}/auth/google/callback`;
+        return `${frontendUrl}/auth/google/callback?exchange=${encodeURIComponent(exchangeToken)}`;
       }
 
       // flow === 'register'
@@ -415,10 +416,14 @@ export class GoogleOAuthService {
     return this.issueSessionResponse(user);
   }
 
-  async exchangeLoginSession(req: Request, res: Response) {
+  async exchangeLoginSession(
+    req: Request,
+    res: Response,
+    exchangeToken?: string,
+  ) {
     this.pruneConsumedNonces();
     const cookies = this.parseCookies(req);
-    const raw = cookies[EXCHANGE_COOKIE];
+    const raw = exchangeToken?.trim() || cookies[EXCHANGE_COOKIE];
     res.clearCookie(EXCHANGE_COOKIE, { path: '/' });
 
     const payload = this.verifySignedPayload<LoginExchangeCookiePayload>(raw);

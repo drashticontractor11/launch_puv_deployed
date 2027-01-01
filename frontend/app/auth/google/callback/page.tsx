@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { api, getApiErrorMessage } from "@/lib/api-client";
@@ -11,23 +11,26 @@ import { ROLE_HOME } from "@/constants/navigation";
 export default function GoogleOAuthCallbackPage() {
   const router = useRouter();
   const [error, setError] = useState("");
+  const hasExchanged = useRef(false);
 
   useEffect(() => {
-    let active = true;
+    if (hasExchanged.current) return;
+    hasExchanged.current = true;
+
+    const exchange =
+      typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search).get("exchange") ?? undefined
+        : undefined;
+
     api.auth
-      .googleExchange()
+      .googleExchange(exchange)
       .then((res) => {
-        if (!active) return;
         const uiRole = useAuthStore.getState().setSession(res);
         router.replace(ROLE_HOME[uiRole] || "/student");
       })
       .catch((err) => {
-        if (!active) return;
         setError(getApiErrorMessage(err));
       });
-    return () => {
-      active = false;
-    };
   }, [router]);
 
   return (
