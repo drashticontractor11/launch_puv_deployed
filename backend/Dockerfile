@@ -31,7 +31,7 @@ COPY --from=build /app/prisma ./prisma
 COPY --from=build /app/prisma.config.ts ./prisma.config.ts
 
 # AWS RDS CA certificate bundle
-COPY rds-ca-bundle.pem ./rds-ca-bundle.pem
+#COPY rds-ca-bundle.pem ./rds-ca-bundle.pem
 
 EXPOSE 3001
 
