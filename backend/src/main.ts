@@ -35,17 +35,27 @@ async function bootstrap() {
     }),
   );
 
-  // Build allowed origins from env + hardcoded fallbacks
-  const allowedOrigins = [
-    process.env.FRONTEND_URL || 'http://localhost:3000',
-    'http://localhost:3000',
-    'https://puverse-kappa.vercel.app',
-    'https://puverse.onrender.com',
-  ];
+  // Build allowed origins from CORS_ORIGIN env (comma-separated) or fallback defaults
+  const corsOriginEnv = process.env.CORS_ORIGIN
+    ?.split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
+  const allowedOrigins =
+    corsOriginEnv && corsOriginEnv.length > 0
+      ? corsOriginEnv
+      : ['https://puverse-tinkeringhub.vercel.app', 'http://localhost:3000'];
 
   app.enableCors({
-    origin: allowedOrigins,
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+        return;
+      }
+      callback(new Error(`Origin ${origin} not allowed by CORS`));
+    },
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
+    allowedHeaders: 'Content-Type,Authorization',
     credentials: true,
     // Let the frontend read the wait time on 429 responses.
     exposedHeaders: ['Retry-After'],

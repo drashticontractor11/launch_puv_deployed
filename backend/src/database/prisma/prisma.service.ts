@@ -1,21 +1,12 @@
-import fs from 'node:fs';
 import { Injectable, OnModuleInit, OnModuleDestroy, Logger } from '@nestjs/common';
 import { PrismaClient } from '../../generated/prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 
-// Helper function to dynamically configure SSL based on environment/file presence
-function getSslConfig(): boolean | { ca: string; rejectUnauthorized: boolean } {
-  const certPath = process.env.RDS_CA_CERT_PATH || '/app/rds-ca-bundle.pem';
-
-  if (fs.existsSync(certPath)) {
-    return {
-      ca: fs.readFileSync(certPath, 'utf8'),
-      rejectUnauthorized: true,
-    };
-  }
-
-  // Fallback for local development when certificate file is not present locally
-  return false;
+// Configure standard TLS in production without requiring a local .pem file
+function getSslConfig(): boolean | { rejectUnauthorized: boolean } {
+  return process.env.NODE_ENV === 'production'
+    ? { rejectUnauthorized: true }
+    : false;
 }
 
 // ─── Dev singleton ────────────────────────────────────────────────────────────

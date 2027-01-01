@@ -32,12 +32,11 @@ function getRequiredEnvironmentVariable(name: string, trim = false): string {
   return trim ? value.trim() : value;
 }
 
-// SSL certificate is optional. If present at /app/rds-ca-bundle.pem, use it.
-// Otherwise, rely on the sslmode in the connection string.
-const RDS_CA_PATH = '/app/rds-ca-bundle.pem';
-const sslConfig = fs.existsSync(RDS_CA_PATH)
-  ? { ca: fs.readFileSync(RDS_CA_PATH), rejectUnauthorized: true }
-  : undefined;
+// Use standard TLS in production without requiring a local .pem file
+const sslConfig =
+  process.env.NODE_ENV === 'production'
+    ? { rejectUnauthorized: true }
+    : undefined;
 
 const adapter = new PrismaPg({
   connectionString,
