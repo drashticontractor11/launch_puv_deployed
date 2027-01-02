@@ -529,12 +529,7 @@ export class EventsService {
       throw new ForbiddenException('You do not have permission to delete this event');
     }
 
-    // 3. Only draft events can be deleted
-    if (event.status !== 'DRAFT') {
-      throw new ForbiddenException('Only draft events can be deleted');
-    }
-
-    // 4. Delete event
+    // 3. Delete event (allowed across all statuses for authorized managers)
     await this.prisma.event.delete({
       where: {
         id,

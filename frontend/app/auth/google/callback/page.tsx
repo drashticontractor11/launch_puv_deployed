@@ -22,14 +22,25 @@ export default function GoogleOAuthCallbackPage() {
         ? new URLSearchParams(window.location.search).get("exchange") ?? undefined
         : undefined;
 
-    api.auth
-      .googleExchange(exchange)
-      .then((res) => {
-        const uiRole = useAuthStore.getState().setSession(res);
+    const apiBase =
+      process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api";
+
+    fetch(`${apiBase}/auth/google/exchange`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(exchange ? { exchange } : {}),
+    })
+      .then(async (res) => {
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data?.message || "Google login exchange failed");
+        }
+        const uiRole = useAuthStore.getState().setSession(data);
         router.replace(ROLE_HOME[uiRole] || "/student");
       })
       .catch((err) => {
-        setError(getApiErrorMessage(err));
+        setError(err instanceof Error ? err.message : getApiErrorMessage(err));
       });
   }, [router]);
 

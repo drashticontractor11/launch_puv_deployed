@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, useEffect, useMemo } from "react";
 import { api, getApiErrorMessage, type Event } from "@/lib/api-client";
-import { Plus, Search } from "lucide-react";
+import { Plus, Search, Trash2 } from "lucide-react";
 
 type FilterStatus = "all" | "PUBLISHED" | "DRAFT" | "PENDING_APPROVAL" | "COMPLETED";
 
@@ -226,22 +226,12 @@ export default function AdminEventsPage() {
                 {/* Action Buttons */}
                 <div className="flex flex-wrap items-center gap-2">
                   {(ev.status === "DRAFT" || ev.status === "CHANGES_REQUESTED") && (
-                    <>
-                      <Link
-                        href={`/admin/events/create?event=${ev.id}`}
-                        className="rounded-xl bg-[#141413] px-4 py-2 text-[12px] font-semibold text-white hover:opacity-90 transition-opacity"
-                      >
-                        Continue Setup
-                      </Link>
-                      <button
-                        type="button"
-                        disabled={actingId === ev.id}
-                        onClick={() => handleDelete(ev.id)}
-                        className="rounded-xl border border-[#E7E2DA] bg-[#FAF8F5] px-4 py-2 text-[12px] font-semibold text-[#C2592B] hover:bg-[#F5F0E8] transition-colors cursor-pointer disabled:opacity-50"
-                      >
-                        Delete Draft
-                      </button>
-                    </>
+                    <Link
+                      href={`/admin/events/create?event=${ev.id}`}
+                      className="rounded-xl bg-[#141413] px-4 py-2 text-[12px] font-semibold text-white hover:opacity-90 transition-opacity"
+                    >
+                      Continue Setup
+                    </Link>
                   )}
 
                   {ev.status === "PENDING_APPROVAL" && (
@@ -305,6 +295,17 @@ export default function AdminEventsPage() {
                       View Report
                     </Link>
                   )}
+
+                  <button
+                    type="button"
+                    disabled={actingId === ev.id}
+                    onClick={() => handleDelete(ev.id)}
+                    title="Delete event"
+                    aria-label="Delete event"
+                    className="rounded-xl border border-[#E7E2DA] bg-[#FAF8F5] p-2 text-[#C2592B] hover:bg-[#F5F0E8] transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
                 </div>
               </div>
             );
